@@ -38,7 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         final String authHeader = request.getHeader("Authorization");
 
-        System.out.println("Filter start");
+        // System.out.println("Filter start");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -49,10 +49,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             // 1. Extract data directly from token payload
             // Note: Integer to Long conversion safety
-            System.out.println("Start parsing access token " + jwt);
+            // System.out.println("Start parsing access token " + jwt);
             String userIdString = jwtService.extractClaim(jwt, claims -> claims.get("userId", String.class));
             String role = jwtService.extractClaim(jwt, claims -> claims.get("role", String.class));
-            System.out.println("User ROLE: " + role);
+            // System.out.println("User ROLE: " + role);
             if (userIdString != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 UUID userId = UUID.fromString(userIdString);

@@ -23,7 +23,7 @@ public class SecurityUtility {
 
     public boolean isCurrentUserAdmin(){
         Authentication authentication = getAuthentication();
-        System.out.println("Authentication: " + authentication);
+        // System.out.println("Authentication: " + authentication);
         if(authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken){
             return false;
         }

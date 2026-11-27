@@ -42,7 +42,7 @@ export default function NewArticle() {
         router.push("/" + article.id);
       });
     } catch (err: unknown) {
-      console.log("Article Creation Error: ", err);
+      // console.log("Article Creation Error: ", err);
     }
   };
 

@@ -29,7 +29,7 @@ export default function ArticlePostPage({ params }: Props) {
     async function loadArticle() {
       try {
         if (articles.some((article) => article.id === id)) {
-          console.log("Article Found: ", article?.content);
+          // console.log("Article Found: ", article?.content);
           const result = articles.find((article) => article.id === id);
           if (active && result) {
             setArticle({
@@ -43,9 +43,9 @@ export default function ArticlePostPage({ params }: Props) {
             });
           }
         } else {
-          console.log("Article fetch required by ID:", id);
+          // console.log("Article fetch required by ID:", id);
           const result = await dispatch(getArticleById(id)).unwrap();
-          console.log("Article fetch required by ID:", result.content);
+          // console.log("Article fetch required by ID:", result.content);
           if (active) {
             setArticle({
               ...result,

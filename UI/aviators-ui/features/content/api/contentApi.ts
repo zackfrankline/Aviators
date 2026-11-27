@@ -11,7 +11,7 @@ export const contentApi = {
       api.get<Article[]>("/api/content/articles"),
       api.get<Category[]>("/api/content/categories"),
     ]);
-    console.log("load Initial Content",articlesRes.data);
+    // console.log("load Initial Content",articlesRes.data);
     return {
       articles: articlesRes.data,
       categories: categoriesRes.data,
@@ -33,7 +33,7 @@ export const contentApi = {
 
   getArticleById : async (articleId : string) : Promise<ArticleResponseDTO> => {
     const response = await api.get<ArticleResponseDTO>('/api/content/articles/' + articleId);
-    console.log("Article Response" , response.data.content);
+    // console.log("Article Response" , response.data.content);
     return response.data;
   }
 };

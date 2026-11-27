@@ -56,7 +56,7 @@ public class ArticleServiceImpl implements ArticleService {
     public ArticleResponseDTO getArticlebyId(String articleId){
         Article article = articleRepository.findById(UUID.fromString(articleId)).orElseThrow(() -> new IllegalArgumentException("Article with article id doesn't exists"));
         if(!securityUtility.isCurrentUserAdmin() && !article.getStatus().equals("Published")){
-            System.out.println(securityUtility.isCurrentUserAdmin() + " ");
+            // System.out.println(securityUtility.isCurrentUserAdmin() + " ");
             throw new IllegalArgumentException("Audience Article with article id doesn't exists");
         }
         return ArticleMapper.toDTO(article);
