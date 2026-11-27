@@ -1,7 +1,13 @@
 // app/lib/redux/contentSlice.ts
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { Article, Category, contentApi } from "@/features/content";
+import {
+  Article,
+  Category,
+  contentApi,
+  toArticleModel,
+} from "@/features/content";
 import { AxiosError } from "axios";
+import { ArticleRequestDTO } from "../types/content.types";
 
 interface ContentState {
   articles: Article[];
@@ -28,9 +34,11 @@ export const fetchInitialData = createAsyncThunk(
     try {
       return await contentApi.loadInitialContent();
     } catch (err: unknown) {
-      return rejectWithValue((err as AxiosError).response?.data|| "Failed to load feed");
+      return rejectWithValue(
+        (err as AxiosError).response?.data || "Failed to load feed",
+      );
     }
-  }
+  },
 );
 
 // 2. Fetch articles by selected category
@@ -40,9 +48,38 @@ export const fetchArticlesByCategory = createAsyncThunk(
     try {
       return await contentApi.loadArticleByCategory(categoryId);
     } catch (err: unknown) {
-      return rejectWithValue((err as AxiosError).response?.data || "Failed to load category articles");
+      return rejectWithValue(
+        (err as AxiosError).response?.data ||
+          "Failed to load category articles",
+      );
     }
-  }
+  },
+);
+
+export const createArticle = createAsyncThunk(
+  "content/articles",
+  async (article: ArticleRequestDTO, { rejectWithValue }) => {
+    try {
+      return await contentApi.createArticle(article);
+    } catch (err) {
+      return rejectWithValue(
+        (err as AxiosError).response?.data || "Failed to create article",
+      );
+    }
+  },
+);
+
+export const getArticleById = createAsyncThunk(
+  "content/articleById",
+  async (articleId: string, { rejectWithValue }) => {
+    try {
+      return await contentApi.getArticleById(articleId);
+    } catch (err: unknown) {
+      return rejectWithValue(
+        (err as AxiosError).response?.data || "Failed to article with this ID.",
+      );
+    }
+  },
 );
 
 const contentSlice = createSlice({
@@ -80,6 +117,27 @@ const contentSlice = createSlice({
         state.selectedCategoryId = action.payload.categoryId;
       })
       .addCase(fetchArticlesByCategory.rejected, (state, action) => {
+        state.articlesLoading = false;
+        state.error = action.payload as string;
+      })
+
+      //Fetch Article By Id
+      .addCase(getArticleById.pending, (state) => {
+        state.articlesLoading = true;
+      })
+      .addCase(getArticleById.fulfilled, (state, action) => {
+        state.articlesLoading = false;
+        const index = state.articles.findIndex(
+          (article) => article.id === action.payload.id,
+        );
+        if (index === -1) {
+          // console.log("content Slice async thunk:", toArticleModel(action.payload));
+          state.articles.push(toArticleModel(action.payload));
+        } else {
+          state.articles[index] = toArticleModel(action.payload);
+        }
+      })
+      .addCase(getArticleById.rejected, (state, action) => {
         state.articlesLoading = false;
         state.error = action.payload as string;
       });

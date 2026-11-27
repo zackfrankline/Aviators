@@ -121,12 +121,14 @@ export default function TopBar() {
   }
 
   return (
-    <header className="h-16 border-b-1 border-border bg-background flex items-center justify-between px-6 shrink-0 z-10">
+    <header className="sticky top-0 z-[60] h-16 border-b-1 border-border bg-background flex items-center justify-between px-6 shrink-0">
       {/* Brand & Search */}
       <div className="flex items-center gap-8 w-1/2">
+      <Link href="/">
         <h1 className="text-xl font-bold tracking-widest text-primary">
           AVIATOR
         </h1>
+      </Link>
         <div className="relative flex flex-row gap-4 items-centerw-full  text-sm rounded-full px-4 py-2  transition-colors">
           <input
             type="text"

@@ -82,8 +82,6 @@ import {
 // --- Styles ---
 import "@/features/content/components/editor/tiptap-templates/simple/simple-editor.scss";
 
-import content from "@/features/content/components/editor/tiptap-templates/simple/data/content.json";
-
 const SEARCH_AND_REPLACE_SCROLL_OPTIONS: ScrollIntoViewOptions = {
   block: "center",
 };
@@ -209,10 +207,45 @@ const MobileToolbarContent = ({
 );
 
 type SimpleEditorProps = {
+  content?: JSONContent | null;
+  readOnly?: boolean;
   onContentChange?: (content: JSONContent) => void;
 };
 
-export function SimpleEditor({ onContentChange }: SimpleEditorProps) {
+interface ReadOnlyEditorProps {
+  content: string | Record<string, any>; // Accepts HTML string or Tiptap JSON
+}
+
+export function ReadOnlyEditor({ content }: ReadOnlyEditorProps) {
+  const editor = useEditor({
+    extensions: [StarterKit],
+    content: content,
+    editable: false, // Disables editing and cursor focus
+    immediatelyRender: false, // Prevents Next.js SSR hydration mismatches
+    editorProps: {
+      attributes: {
+        // Optional: Add Tailwind CSS or custom styling classes here
+        class: "prose prose-sm sm:prose-base focus:outline-none max-w-none",
+      },
+    },
+  });
+
+  if (!editor) {
+    return null;
+  }
+
+  return (
+    <div className="rounded-md border border-gray-200 p-4 bg-gray-50">
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+
+export function SimpleEditor({
+  content,
+  onContentChange,
+  readOnly = false,
+}: SimpleEditorProps) {
   const isMobile = useIsBreakpoint();
   const { height } = useWindowSize();
   const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link">(
@@ -224,14 +257,22 @@ export function SimpleEditor({ onContentChange }: SimpleEditorProps) {
 
   const editor = useEditor({
     immediatelyRender: false,
-    onCreate: ({ editor }) => onContentChange?.(editor.getJSON()),
-    onUpdate: ({ editor }) => onContentChange?.(editor.getJSON()),
+    content: content ?? undefined,
+    editable: !readOnly,
+    onCreate: ({ editor }) => {
+      if (!readOnly) onContentChange?.(editor.getJSON());
+    },
+    onUpdate: ({ editor }) => {
+      if (!readOnly) onContentChange?.(editor.getJSON());
+    },
     editorProps: {
       attributes: {
         autocomplete: "off",
         autocorrect: "off",
         autocapitalize: "off",
-        "aria-label": "Main content area, start typing to enter text.",
+        "aria-label": readOnly
+          ? "Read-only document content"
+          : "Main content area, start typing to enter text.",
         class: "simple-editor",
       },
     },
@@ -239,8 +280,8 @@ export function SimpleEditor({ onContentChange }: SimpleEditorProps) {
       StarterKit.configure({
         horizontalRule: false,
         link: {
-          openOnClick: false,
-          enableClickSelection: true,
+          openOnClick: readOnly,
+          enableClickSelection: !readOnly,
         },
       }),
       HorizontalRule,
@@ -257,16 +298,43 @@ export function SimpleEditor({ onContentChange }: SimpleEditorProps) {
         searchDebounceMs: 500,
         injectCSS: false,
       }),
-      ImageUploadNode.configure({
-        accept: "image/*",
-        maxSize: MAX_FILE_SIZE,
-        limit: 3,
-        upload: handleImageUpload,
-        onError: (error) => console.error("Upload failed:", error),
-      }),
+
+      ...(!readOnly
+        ? [
+            ImageUploadNode.configure({
+              accept: "image/*",
+              maxSize: MAX_FILE_SIZE,
+              limit: 3,
+              upload: handleImageUpload,
+              onError: (error) => console.error("Upload failed:", error),
+            }),
+          ]
+        : []),
+      // ImageUploadNode.configure({
+      //   accept: "image/*",
+      //   maxSize: MAX_FILE_SIZE,
+      //   limit: 3,
+      //   upload: handleImageUpload,
+      //   onError: (error) => console.error("Upload failed:", error),
+      // }),
     ],
-    content,
   });
+
+  // 4. Sync editable state if the readOnly prop changes dynamically (e.g., an "Edit" button)
+  useEffect(() => {
+    if (editor && editor.isEditable === readOnly) {
+      editor.setEditable(!readOnly);
+    }
+  }, [editor, readOnly]);
+
+  useEffect(() => {
+    if (!editor || content === undefined) return;
+
+    editor.commands.setContent(
+      content ?? { type: "doc", content: [{ type: "paragraph" }] },
+      { emitUpdate: false },
+    );
+  }, [editor, content]);
 
   const rect = useCursorVisibility({
     editor,
@@ -301,40 +369,43 @@ export function SimpleEditor({ onContentChange }: SimpleEditorProps) {
   return (
     <div className="simple-editor-wrapper">
       <EditorContext.Provider value={{ editor }}>
-        <Toolbar
-          ref={toolbarRef}
-          style={{
-            ...(isMobile
-              ? {
-                  bottom: `calc(100% - ${height - rect.y}px)`,
-                }
-              : {}),
-          }}
-        >
-          {mobileView === "main" ? (
-            <MainToolbarContent
-              onHighlighterClick={() => setMobileView("highlighter")}
-              onLinkClick={() => setMobileView("link")}
-              onSearchAndReplaceClick={toggleSearchAndReplace}
-              isSearchAndReplaceOpen={isSearchAndReplaceOpen}
-              searchAndReplaceButtonRef={searchAndReplaceButtonRef}
-              isMobile={isMobile}
-            />
-          ) : (
-            <MobileToolbarContent
-              type={mobileView === "highlighter" ? "highlighter" : "link"}
-              onBack={() => setMobileView("main")}
-            />
-          )}
-        </Toolbar>
-
-        <SearchAndReplace
-          className="simple-editor-search-and-replace"
-          open={isSearchAndReplaceOpen}
-          onOpen={openSearchAndReplace}
-          onClose={closeSearchAndReplace}
-          scrollIntoViewOptions={SEARCH_AND_REPLACE_SCROLL_OPTIONS}
-        />
+        {!readOnly && (
+          <Toolbar
+            ref={toolbarRef}
+            style={{
+              ...(isMobile
+                ? {
+                    bottom: `calc(100% - ${height - rect.y}px)`,
+                  }
+                : {}),
+            }}
+          >
+            {mobileView === "main" ? (
+              <MainToolbarContent
+                onHighlighterClick={() => setMobileView("highlighter")}
+                onLinkClick={() => setMobileView("link")}
+                onSearchAndReplaceClick={toggleSearchAndReplace}
+                isSearchAndReplaceOpen={isSearchAndReplaceOpen}
+                searchAndReplaceButtonRef={searchAndReplaceButtonRef}
+                isMobile={isMobile}
+              />
+            ) : (
+              <MobileToolbarContent
+                type={mobileView === "highlighter" ? "highlighter" : "link"}
+                onBack={() => setMobileView("main")}
+              />
+            )}
+          </Toolbar>
+        )}
+        {!readOnly && (
+          <SearchAndReplace
+            className="simple-editor-search-and-replace"
+            open={isSearchAndReplaceOpen}
+            onOpen={openSearchAndReplace}
+            onClose={closeSearchAndReplace}
+            scrollIntoViewOptions={SEARCH_AND_REPLACE_SCROLL_OPTIONS}
+          />
+        )}
 
         <EditorContent
           editor={editor}

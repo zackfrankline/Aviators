@@ -10,11 +10,12 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+
 
 @RestController
 @RequestMapping("/api/content/articles")
 public class ArticleController {
-
     private final ArticleService articleService;
 
     ArticleController(ArticleService articleService){
@@ -27,7 +28,11 @@ public class ArticleController {
         return ResponseEntity.ok().body(articleResponseDTOList);
     }
 
-
+    @GetMapping("/{id}")
+    public ArticleResponseDTO getArticleById(@PathVariable("id") String articleId) {
+        return articleService.getArticlebyId(articleId);
+    }
+    
 
     @PostMapping
     public ResponseEntity<ArticleResponseDTO> createArticle(@Validated({Default.class}) @RequestBody ArticleRequestDTO articleRequestDTO){

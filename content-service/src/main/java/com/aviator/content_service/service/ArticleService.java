@@ -11,4 +11,5 @@ public interface ArticleService {
     public ArticleResponseDTO createArticle(ArticleRequestDTO articleRequestDTO);
     public ArticleResponseDTO updateArticle(ArticleRequestDTO articleRequestDTO);
     public void deleteArticle(ArticleRequestDTO articleRequestDTO);
+    public ArticleResponseDTO getArticlebyId(String articleId);
 }

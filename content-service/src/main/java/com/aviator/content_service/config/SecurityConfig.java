@@ -31,6 +31,7 @@ public class SecurityConfig {
                         // Anyone can read articles
                         .requestMatchers(HttpMethod.GET, "/api/content/articles").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/content/categories").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/content/articles/*").permitAll()
                         // Only admins can post
                         .requestMatchers(HttpMethod.POST, "/api/content/articles").hasAuthority(Role.ROLE_ADMIN.toString())
                         .requestMatchers(HttpMethod.PUT, "/api/content/articles").hasAuthority(Role.ROLE_ADMIN.toString())

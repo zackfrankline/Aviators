@@ -10,9 +10,20 @@ const generateSlug = (title: string): string =>
     .trim()
     .replace(/\s+/g, '-');
 
-const generate200WordContent = (topic: string): string => {
-  return `Exploring the intricacies of ${topic} requires a structured understanding of both foundational concepts and modern implementation strategies. In today's rapidly evolving technical landscape, teams frequently encounter bottlenecks when scaling systems or adopting unfamiliar paradigms without proper architectural foresight. By establishing clear boundaries, maintaining strict type safety, and prioritizing observability from day one, engineers can significantly reduce long-term maintenance overhead. Furthermore, continuous iteration paired with automated testing pipelines ensures that incremental updates do not introduce regressions into production environments. Collaboration across cross-functional squads also plays a vital role; when product designers, backend developers, and infrastructure specialists align on shared metrics, delivery velocity improves naturally. Another critical aspect involves resource optimization—balancing latency, throughput, and operational costs to match real-world usage patterns rather than premature assumptions. Documentation should remain living and accessible, empowering new contributors to onboard swiftly and make meaningful commits within their first week. Ultimately, mastering ${topic} is less about chasing every emerging trend and more about applying proven engineering principles consistently. As organizations mature, those that invest in resilient workflows, thoughtful abstraction layers, and iterative feedback loops will consistently outperform competitors while keeping technical debt firmly under control across every release cycle.`;
-};
+const generate200WordContent = (topic: string): Article['content'] => ({
+  type: 'doc',
+  content: [
+    {
+      type: 'paragraph',
+      content: [
+        {
+          type: 'text',
+          text: `Exploring the intricacies of ${topic} requires a structured understanding of both foundational concepts and modern implementation strategies. In today's rapidly evolving technical landscape, teams frequently encounter bottlenecks when scaling systems or adopting unfamiliar paradigms without proper architectural foresight. By establishing clear boundaries, maintaining strict type safety, and prioritizing observability from day one, engineers can significantly reduce long-term maintenance overhead. Furthermore, continuous iteration paired with automated testing pipelines ensures that incremental updates do not introduce regressions into production environments. Collaboration across cross-functional squads also plays a vital role; when product designers, backend developers, and infrastructure specialists align on shared metrics, delivery velocity improves naturally. Another critical aspect involves resource optimization—balancing latency, throughput, and operational costs to match real-world usage patterns rather than premature assumptions. Documentation should remain living and accessible, empowering new contributors to onboard swiftly and make meaningful commits within their first week. Ultimately, mastering ${topic} is less about chasing every emerging trend and more about applying proven engineering principles consistently. As organizations mature, those that invest in resilient workflows, thoughtful abstraction layers, and iterative feedback loops will consistently outperform competitors while keeping technical debt firmly under control across every release cycle.`,
+        },
+      ],
+    },
+  ],
+});
 
 const rawArticles: {
   title: string;

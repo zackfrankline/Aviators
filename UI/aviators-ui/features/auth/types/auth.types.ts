@@ -35,6 +35,7 @@ export interface AdminRegisterRequestDTO {
 
 export interface AuthResponse {
   token: string;
+  id: string;
   name: string;
   userName: string;
   email: string;

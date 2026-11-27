@@ -67,6 +67,7 @@ public class AuthServiceImpl implements AuthService {
         var refreshToken = jwtService.generateRefreshToken(userDetails);
 
         return AuthResponse.builder()
+                .id(user.getId().toString())
                 .name(user.getName())
                 .userName(user.getUserName())
                 .email(user.getEmail())
@@ -95,6 +96,7 @@ public class AuthServiceImpl implements AuthService {
         var jwtToken = jwtService.generateToken(extraClaims,userDetails);
         var refreshToken = jwtService.generateRefreshToken(userDetails);
         return AuthResponse.builder()
+                .id(user.getId().toString())
                 .name(user.getName())
                 .userName(user.getUserName())
                 .email(user.getEmail())
@@ -133,6 +135,7 @@ public class AuthServiceImpl implements AuthService {
         String jwtToken = jwtService.generateToken(extraClaims,userDetails);
         String refreshToken = jwtService.generateRefreshToken(userDetails);
         return AuthResponse.builder()
+                .id(user.getId().toString())
                 .name(user.getName())
                 .userName(user.getUserName())
                 .email(user.getEmail())
@@ -162,11 +165,12 @@ public class AuthServiceImpl implements AuthService {
         // }
         // generate new Access + refreshToken
         Map<String, Object> extraClaims = new HashMap<>();
-        extraClaims.put("userid" , user.getId());
-        extraClaims.put("role" , user.getRole());
+        extraClaims.put(Constants.JWT_CLAIM_USER_ID, user.getId());
+        extraClaims.put(Constants.JWT_CLAIM_ROLE, user.getRole().name());
         String jwt = jwtService.generateToken(extraClaims, userDetails);
         String refreshToken = jwtService.generateRefreshToken(userDetails);
         return AuthResponse.builder()
+                .id(user.getId().toString())
                 .name(user.getName())
                 .userName(user.getUserName())
                 .email(user.getEmail())

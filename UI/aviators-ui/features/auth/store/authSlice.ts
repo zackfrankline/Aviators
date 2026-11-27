@@ -103,6 +103,7 @@ const authSlice = createSlice({
       })
       .addCase(refreshSession.fulfilled, (state, action) => {
         state.user = {
+          id: action.payload.id,
           name: action.payload.name,
           userName: action.payload.userName,
           email: action.payload.email,
@@ -126,6 +127,7 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (state, action) => {
         state.user = {
+          id: action.payload.id,
           name: action.payload.name,
           userName: action.payload.userName,
           email: action.payload.email,
@@ -146,6 +148,7 @@ const authSlice = createSlice({
       })
       .addCase(registerAdminUser.fulfilled, (state, action) => {
         state.user = {
+          id: action.payload.id,
           name: action.payload.name,
           userName: action.payload.userName,
           email: action.payload.email,
