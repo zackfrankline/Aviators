@@ -15,7 +15,7 @@ public class CategoryMapper {
 
     public static CategoryResponseDTO toDTO(Category category){
         return CategoryResponseDTO.builder()
-                .id(category.getId())
+                .id(category.getId().toString())
                 .name(category.getName())
                 .slug(category.getSlug())
                 .description(category.getDescription())

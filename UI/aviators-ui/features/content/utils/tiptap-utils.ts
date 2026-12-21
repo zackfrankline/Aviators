@@ -1,20 +1,20 @@
-import type { Node as PMNode } from "@tiptap/pm/model"
-import type { Transaction } from "@tiptap/pm/state"
-import { clsx, type ClassValue } from "clsx"
+import type { Node as PMNode } from "@tiptap/pm/model";
+import type { Transaction } from "@tiptap/pm/state";
+import { clsx, type ClassValue } from "clsx";
 import {
   AllSelection,
   NodeSelection,
   Selection,
   TextSelection,
-} from "@tiptap/pm/state"
-import { cellAround, CellSelection } from "@tiptap/pm/tables"
+} from "@tiptap/pm/state";
+import { cellAround, CellSelection } from "@tiptap/pm/tables";
 import {
   findParentNodeClosestToPos,
   type Editor,
   type NodeWithPos,
-} from "@tiptap/react"
+} from "@tiptap/react";
 
-export const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
+export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 export const MAC_SYMBOLS: Record<string, string> = {
   mod: "⌘",
@@ -30,7 +30,7 @@ export const MAC_SYMBOLS: Record<string, string> = {
   enter: "⏎",
   escape: "⎋",
   capslock: "⇪",
-} as const
+} as const;
 
 export const SR_ONLY = {
   position: "absolute",
@@ -42,10 +42,10 @@ export const SR_ONLY = {
   clip: "rect(0, 0, 0, 0)",
   whiteSpace: "nowrap",
   borderWidth: 0,
-} as const
+} as const;
 
 export function cn(...inputs: ClassValue[]): string {
-  return clsx(inputs)
+  return clsx(inputs);
 }
 
 /**
@@ -56,7 +56,7 @@ export function isMac(): boolean {
   return (
     typeof navigator !== "undefined" &&
     navigator.platform.toLowerCase().includes("mac")
-  )
+  );
 }
 
 /**
@@ -69,15 +69,15 @@ export function isMac(): boolean {
 export const formatShortcutKey = (
   key: string,
   isMac: boolean,
-  capitalize: boolean = true
+  capitalize: boolean = true,
 ) => {
   if (isMac) {
-    const lowerKey = key.toLowerCase()
-    return MAC_SYMBOLS[lowerKey] || (capitalize ? key.toUpperCase() : key)
+    const lowerKey = key.toLowerCase();
+    return MAC_SYMBOLS[lowerKey] || (capitalize ? key.toUpperCase() : key);
   }
 
-  return capitalize ? key.charAt(0).toUpperCase() + key.slice(1) : key
-}
+  return capitalize ? key.charAt(0).toUpperCase() + key.slice(1) : key;
+};
 
 /**
  * Parses a shortcut key string into an array of formatted key symbols
@@ -87,9 +87,9 @@ export const formatShortcutKey = (
  * @returns Array of formatted shortcut key symbols
  */
 export const parseShortcutKeys = (props: {
-  shortcutKeys: string | undefined
-  delimiter?: string
-  capitalize?: boolean
+  shortcutKeys: string | undefined;
+  delimiter?: string;
+  capitalize?: boolean;
 }) => {
   const { shortcutKeys, delimiter = "+", capitalize = true } = props
 
@@ -390,6 +390,8 @@ export const handleImageUpload = async (
   onProgress?: (event: { progress: number }) => void,
   abortSignal?: AbortSignal
 ): Promise<string> => {
+  
+  console.log("file", file);
   // Validate file
   if (!file) {
     throw new Error("No file provided")
@@ -401,6 +403,7 @@ export const handleImageUpload = async (
     )
   }
 
+  console.log("file", file);
   // For demo/testing: Simulate upload progress. In production, replace the following code
   // with your own upload implementation.
   for (let progress = 0; progress <= 100; progress += 10) {
@@ -410,7 +413,6 @@ export const handleImageUpload = async (
     await new Promise((resolve) => setTimeout(resolve, 500))
     onProgress?.({ progress })
   }
-
   return "/images/tiptap-ui-placeholder-image.jpg"
 }
 

@@ -14,7 +14,7 @@ export default function Home() {
   const { status, error } = useAppSelector((state) => state.content);
 
   useEffect(() => {
-    if (isHydrating) return;
+    if (isHydrating) return;     
 
     // Preload public articles & categories
     void dispatch(fetchInitialData());

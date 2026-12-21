@@ -1,3 +1,4 @@
+"use client";
 import { LoginRequestDTO, loginUser } from "@/features/auth";
 import { InputField } from "@/components/ui";
 import Link from "next/link";

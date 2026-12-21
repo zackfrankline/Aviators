@@ -1,3 +1,4 @@
+"use client";
 import { registerAdminUser, AdminRegisterRequest  } from "@/features/auth";
 import { InputField } from "@/components/ui";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";

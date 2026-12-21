@@ -3,8 +3,18 @@ import { JSONContent } from "@tiptap/core";
 export type Category = {
   id?: string;
   name: string;
+  slug: string;
   description: string;
   isSubscribed: boolean;
+  createdAt: Date | string;
+};
+
+export type CategoryResponseDTO = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  createdAt: string;
 };
 
 export type ArticleStatusValue = "Open" | "Working" | "Published" | "Draft";
@@ -21,9 +31,9 @@ export type Article = {
   bannerUrl: string | null;
   youtubeLink: string | null;
   pdfUrl: string | null;
-  publishedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date | null;
+  publishedAt: Date | string | null;
+  createdAt: Date | string;
+  updatedAt: Date | string | null;
 };
 
 export type ArticleResponseDTO = {
@@ -31,7 +41,7 @@ export type ArticleResponseDTO = {
   title: string;
   slug: string;
   summary: string;
-  content: string;  
+  content: string;
   status: ArticleStatusValue;
   categoryId: string | null;
   authorId: string;

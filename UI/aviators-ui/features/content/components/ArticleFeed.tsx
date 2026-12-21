@@ -35,7 +35,7 @@ export function ArticleFeed() {
     );
   }
 
-  const getFormattedDate = (date: Date | null): string => {
+  const getFormattedDate = (date: Date | string | null): string => {
     if (!date) return "";
     const formatter = new Intl.DateTimeFormat("en-US", {
       month: "short", // 'Nov', 'Sep', etc.
@@ -44,7 +44,7 @@ export function ArticleFeed() {
     });
 
     // Using formatToParts to combine with a comma: "Nov, 2026"
-    const parts = formatter.formatToParts(date);
+    const parts = formatter.formatToParts(new Date(date));
     const month = parts.find((p) => p.type === "month")?.value;
     const year = parts.find((p) => p.type === "year")?.value;
 

@@ -1,13 +1,9 @@
 // app/lib/redux/contentSlice.ts
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import {
-  Article,
-  Category,
-  contentApi,
-  toArticleModel,
-} from "@/features/content";
+import { Article, Category, contentApi } from "@/features/content";
 import { AxiosError } from "axios";
 import { ArticleRequestDTO } from "../types/content.types";
+import { RootState } from "@/lib/store";
 
 interface ContentState {
   articles: Article[];
@@ -69,7 +65,11 @@ export const createArticle = createAsyncThunk(
   },
 );
 
-export const getArticleById = createAsyncThunk(
+export const getArticleById = createAsyncThunk<
+  Article,
+  string,
+  { state: RootState }
+>(
   "content/articleById",
   async (articleId: string, { rejectWithValue }) => {
     try {
@@ -77,6 +77,46 @@ export const getArticleById = createAsyncThunk(
     } catch (err: unknown) {
       return rejectWithValue(
         (err as AxiosError).response?.data || "Failed to article with this ID.",
+      );
+    }
+  },
+  {
+    condition: (articleId, { getState }) => {
+      const { auth } = getState();
+
+      // 1. Wait for client-side auth refresh/hydration to finish
+      if (auth.isHydrating) return false;
+
+      // 2. Only ROLE_ADMIN needs an authenticated fetch
+      const isAdmin =
+        Boolean(auth.accessToken) && auth.user?.role?.includes("ROLE_ADMIN");
+      if (!isAdmin) return false;
+
+      // 3. Skip if Redux already has this article WITH its `content`
+      // const existing = content.articles.find((a) => a.id === articleId);
+      // if (existing && existing.content) {
+      //   return false;
+      // }
+
+      return true;
+    },
+  },
+);
+
+export const fetchAdminArticleIfMissing = createAsyncThunk<
+  Article,
+  string,
+  { state: RootState }
+>(
+  "content/fetchAdminArticleIfMissing",
+  async (articleId: string, { rejectWithValue }) => {
+    //Uses client.ts -> sends Redux Bearer token + HttpOnly refresh cookie
+    try {
+      return await contentApi.getArticleById(articleId);
+    } catch (err: unknown) {
+      return rejectWithValue(
+        (err as AxiosError).response?.data ||
+          "Failed to load article with this ID.",
       );
     }
   },
@@ -99,6 +139,7 @@ const contentSlice = createSlice({
       .addCase(fetchInitialData.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.articles = action.payload.articles;
+
         state.categories = action.payload.categories;
         state.error = null;
       })
@@ -132,9 +173,9 @@ const contentSlice = createSlice({
         );
         if (index === -1) {
           // console.log("content Slice async thunk:", toArticleModel(action.payload));
-          state.articles.push(toArticleModel(action.payload));
+          state.articles.push(action.payload);
         } else {
-          state.articles[index] = toArticleModel(action.payload);
+          state.articles[index] = action.payload;
         }
       })
       .addCase(getArticleById.rejected, (state, action) => {

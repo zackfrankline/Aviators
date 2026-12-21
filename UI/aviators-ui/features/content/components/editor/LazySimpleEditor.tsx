@@ -13,4 +13,5 @@ const LazySimpleEditor = dynamic(
   },
 );
 
+
 export default LazySimpleEditor;
