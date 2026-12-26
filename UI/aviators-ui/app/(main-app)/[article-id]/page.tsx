@@ -10,7 +10,6 @@ export default async function ArticlePostPage({ params }: Readonly<Props>) {
 
   const article = await getPublicArticleById(id);
 
-  console.log("server article page",  article);
 
   return <ArticlePostView articleId={id} initialArticle={article} />;
 }

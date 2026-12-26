@@ -131,7 +131,9 @@ jobs:
 
       - name: Build and Push Frontend Image
         run: |
-          docker build -t ${{ env.IMAGE_REPO }}/ui-frontend:latest ./UI/aviators-ui
+          docker build \
+            --build-arg NEXT_PUBLIC_API_URL="http://${{ secrets.EC2_HOST_QA }}:8080" \
+            -t ${{ env.IMAGE_REPO }}/ui-frontend:latest ./UI/aviators-ui
           docker push ${{ env.IMAGE_REPO }}/ui-frontend:latest
 
   # ==========================================
@@ -174,6 +176,7 @@ jobs:
             DB_PASSWORD=${{ secrets.DB_PASSWORD }}
             JWT_SECRET_KEY=${{ secrets.JWT_SECRET_KEY }}
             JWT_EXP=${{ secrets.JWT_EXP }}
+            INTERNAL_API_URL=http://api-gateway:8080
             EOF
 
             test -n "$REPO_LOWER" || { echo "GITHUB_REPOSITORY is empty" >&2; exit 1; }

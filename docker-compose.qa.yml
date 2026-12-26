@@ -112,6 +112,8 @@ services:
     container_name: ui-frontend
     ports:
       - "3000:3000"
+    environment:
+      - INTERNAL_API_URL=${INTERNAL_API_URL}
     networks:
       - aviator-network
     depends_on:

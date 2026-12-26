@@ -5,7 +5,9 @@ import {
   toArticleModelList,
 } from "@/features/content";
 
-const API_BASE_URL = "http://api-gateway:8080";
+const API_BASE_URL = process.env.INTERNAL_API_URL || "http://api-gateway:8080";
+
+//const API_BASE_URL = "http://localhost:8080";
 
 export async function getPublicArticleById(
   articleId: string,
