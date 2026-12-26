@@ -177,6 +177,7 @@ jobs:
             ADMIN_SECRET=${{ secrets.ADMIN_SECRET }}
             JWT_SECRET_KEY=${{ secrets.JWT_SECRET_KEY }}
             JWT_EXP=${{ secrets.JWT_EXP }}
+            ALLOWED_ORIGIN=${{ secrets.ALLOWED_ORIGIN }}
             INTERNAL_API_URL=http://api-gateway:8080
             EOF
 
