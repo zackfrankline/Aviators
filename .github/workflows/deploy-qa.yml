@@ -132,7 +132,7 @@ jobs:
       - name: Build and Push Frontend Image
         run: |
           docker build \
-            --build-arg NEXT_PUBLIC_API_URL="http://${{ secrets.EC2_HOST_QA }}:8080" \
+            --build-arg NEXT_PUBLIC_API_BASE_URL="http://${{ secrets.EC2_HOST_QA }}:8080" \
             -t ${{ env.IMAGE_REPO }}/ui-frontend:latest ./UI/aviators-ui
           docker push ${{ env.IMAGE_REPO }}/ui-frontend:latest
 
